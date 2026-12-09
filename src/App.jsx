@@ -6,13 +6,33 @@ const API = import.meta.env.VITE_API_URL ||
     ? "http://localhost:5000/api/v1"
     : "https://pulse-work-server-1.onrender.com/api/v1");
 async function request(path, options = {}, token) {
-  const res = await fetch(`${API}${path}`, { ...options, headers: {
-    ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
-    ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers
-  }});
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.message || "Request failed");
-  return data;
+  const url = `${API}${path}`;
+
+  console.log("API Request:", url);
+
+  try {
+    const res = await fetch(url, {
+      ...options,
+      headers: {
+        ...(options.body instanceof FormData
+          ? {}
+          : { "Content-Type": "application/json" }),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...options.headers
+      }
+    });
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      throw new Error(data.message || `HTTP Error: ${res.status}`);
+    }
+
+    return data;
+  } catch (err) {
+    console.error("API Error:", err);
+    throw err;
+  }
 }
 const emptyForm = { title:"", description:"", status:"To do", priority:"Medium", dueDate:"" };
 
