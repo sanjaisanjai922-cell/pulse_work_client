@@ -1,7 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { LayoutDashboard, ListTodo, Settings, Shield, Search, Plus, LogOut, Paperclip, Trash2, X, Sparkles, FileText } from "lucide-react";
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1";
+const API = import.meta.env.VITE_API_URL ||
+  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? "http://localhost:5000/api/v1"
+    : "https://pulse-work-server-1.onrender.com/api/v1");
 async function request(path, options = {}, token) {
   const res = await fetch(`${API}${path}`, { ...options, headers: {
     ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
